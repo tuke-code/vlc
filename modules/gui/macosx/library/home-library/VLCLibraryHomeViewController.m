@@ -146,16 +146,25 @@
 
 - (void)setupHomeLibraryViews
 {
-    const NSEdgeInsets defaultInsets = VLCUIUnits.libraryViewScrollViewContentInsets;
-    const NSEdgeInsets scrollerInsets = VLCUIUnits.libraryViewScrollViewScrollerInsets;
+    NSEdgeInsets contentInsets = VLCUIUnits.libraryViewScrollViewContentInsets;
+    NSEdgeInsets scrollerInsets = VLCUIUnits.libraryViewScrollViewScrollerInsets;
 
     if (@available(macOS 26.0, *)) {
-        // Preserve the Home gutters when the safe area starts at the sidebar edge.
-        self.homeLibraryView.additionalSafeAreaInsets = NSEdgeInsetsMake(0., defaultInsets.left, 0., defaultInsets.right);
+        // AppKit draws the toolbar background across the safe area of the scroll view, so
+        // leave that as wide as the library and preserve the Home gutters in the content.
+        self.homeLibraryStackView.additionalSafeAreaInsets =
+            NSEdgeInsetsMake(0., contentInsets.left, 0., contentInsets.right);
+        NSScrollView * const scrollView = self.homeLibraryStackViewScrollView;
+        [scrollView.documentView.trailingAnchor
+            constraintEqualToAnchor:scrollView.contentView.trailingAnchor].active = YES;
+        contentInsets.left = 0.;
+        contentInsets.right = 0.;
+        scrollerInsets.left = 0.;
+        scrollerInsets.right = 0.;
     }
 
     self.homeLibraryStackViewScrollView.automaticallyAdjustsContentInsets = NO;
-    self.homeLibraryStackViewScrollView.contentInsets = defaultInsets;
+    self.homeLibraryStackViewScrollView.contentInsets = contentInsets;
     self.homeLibraryStackViewScrollView.scrollerInsets = scrollerInsets;
 }
 
